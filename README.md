@@ -17,7 +17,7 @@ Entstanden im Modul **M306 «Kleinprojekte abwickeln»** an der GBS St. Gallen.
 | **Kiosk** | Dashboards für die Bildschirme von Personalbüro, Entwicklungsleitung und Projektleitung |
 
 Weitere Funktionen:
-- Beim Öffnen gibt man den eigenen Namen ein.
+- Beim Öffnen gibt man den eigenen Namen ein. Danach führt eine kurze Tour in 5 Schritten durch die Pausenprüfung (jederzeit wieder über «Tour starten»).
 - Ein QR-Code-Generator für den Messestand ist eingebaut.
 - «Zurücksetzen» stellt den Ausgangszustand der Demo wieder her.
 
@@ -33,6 +33,9 @@ Weitere Funktionen:
 - Keine externen Bibliotheken oder Dienste, läuft auch offline.
 - Responsive für Desktop, Tablet und Smartphone.
 - Eingaben werden nur lokal im Browser gespeichert (localStorage).
+- «Meine Woche» beginnt jeden Montag neu mit frischen Beispieldaten.
+- Link-Vorschau (Open Graph) und App-Icon für Smartphones.
+- Bedienbar mit Tastatur: Pfeiltasten in den Tabs, Fokus bleibt in offenen Dialogen.
 
 ## Team
 

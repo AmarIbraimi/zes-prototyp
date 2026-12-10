@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZES Demo</title>
+<meta name="description" content="Klickbarer Prototyp eines Zeiterfassungssystems (M306, GBS St. Gallen): Zeit erfassen, Pausenprüfung nach Arbeitsgesetz, Projektcontrolling, Personalbüro und Kiosk-Dashboard.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_CH">
+<meta property="og:title" content="ZES – Zeiterfassungssystem (Prototyp)">
+<meta property="og:description" content="Klickbarer Prototyp eines Zeiterfassungssystems (M306, GBS St. Gallen): Zeit erfassen, Pausenprüfung nach Arbeitsgesetz, Projektcontrolling, Personalbüro und Kiosk-Dashboard.">
+<meta property="og:url" content="https://amaribraimi.github.io/zes-prototyp/">
+<meta property="og:image" content="https://amaribraimi.github.io/zes-prototyp/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ZES – Zeiterfassungssystem, Prototyp der Innotec Engineering AG">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d62839'/%3E%3Cpath d='M20.95 11.05A7 7 0 1 1 11.05 11.05' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="Klickbarer Prototyp eines Zeiterfassungssystems (ZES) für eine fiktive Engineering-Firma. Man erfasst Arbeitszeit auf Projekte, löst eine Pausenwarnung nach Arbeitsgesetz aus und sieht Ansichten für Projektleitung, Personalbüro und ein Kiosk-Dashboard. Modernes Design in Rot, Weiss und Schwarz, mit QR-Code-Generator für den Messestand.">
 <style>
 /* VOICE: sachlich, schnell, wie eine moderne SaaS-App an einer Fachmesse
@@ -21,6 +34,15 @@ button{cursor:pointer}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
 [hidden]{display:none!important}
+.tour-hl{outline:3px solid var(--red)!important;outline-offset:3px;animation:tpulse 1.4s ease infinite}
+@keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(214,40,57,.45)}50%{box-shadow:0 0 0 10px rgba(214,40,57,0)}}
+.tip{position:fixed;top:0;left:0;z-index:80;width:max-content;max-width:min(320px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.45;box-shadow:0 18px 40px -12px rgba(0,0,0,.45)}
+.tip .tipstep{display:block;font-size:12px;letter-spacing:.3px;text-transform:uppercase;color:light-dark(#ff8a94,#b01e2e);margin-bottom:4px}
+.tip .tipacts{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+.tip button{border:0;background:transparent;color:inherit;opacity:.75;font-weight:600;font-size:13px;min-height:36px;padding:6px 10px;border-radius:8px}
+.tip button:hover{opacity:1}
+.tip button.go{background:var(--red);color:#fff;opacity:1}
+.dlg:focus{outline:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -61,10 +83,10 @@ button{cursor:pointer}
   <div class="wrap">
     <div class="logo"><i></i>ZES <small>Innotec Engineering AG</small></div>
     <nav class="tabs" role="tablist" aria-label="Ansicht">
-      <button class="tab" role="tab" data-v="mitarbeitende">Mitarbeitende</button>
-      <button class="tab" role="tab" data-v="projektleitung">Projektleitung</button>
-      <button class="tab" role="tab" data-v="personalbuero">Personalbüro</button>
-      <button class="tab" role="tab" data-v="kiosk">Kiosk</button>
+      <button class="tab" role="tab" id="tab-mitarbeitende" aria-controls="v-mitarbeitende" data-v="mitarbeitende">Mitarbeitende</button>
+      <button class="tab" role="tab" id="tab-projektleitung" aria-controls="v-projektleitung" data-v="projektleitung">Projektleitung</button>
+      <button class="tab" role="tab" id="tab-personalbuero" aria-controls="v-personalbuero" data-v="personalbuero">Personalbüro</button>
+      <button class="tab" role="tab" id="tab-kiosk" aria-controls="v-kiosk" data-v="kiosk">Kiosk</button>
     </nav>
     <div class="tools">
       <button class="ghost" id="qrBtn">QR-Code</button>
@@ -143,11 +165,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 .mini b{display:block;font-size:22px;font-weight:800}
 .mini span{font-size:12px;color:var(--soft)}
 </style>
-<section class="view" id="v-mitarbeitende" aria-label="Mitarbeitende">
+<section class="view" id="v-mitarbeitende" role="tabpanel" aria-labelledby="tab-mitarbeitende">
  <div class="empwrap" id="empwrap">
   <div class="head">
    <div><h1 id="hello">Hallo</h1><p>Projektingenieur · Pensum 100 % · Soll 8.4 h pro Tag</p></div>
-   <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ghost" id="nameBtn">Name ändern</button><button class="ghost" id="phoneBtn">Mobile Ansicht</button></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="ghost" id="tourBtn">Tour starten</button><button class="ghost" id="nameBtn">Name ändern</button><button class="ghost" id="phoneBtn">Mobile Ansicht</button></div>
   </div>
   <div class="clock">
    <div><div class="t num" id="clk">--:--</div><div class="s" id="clkDate"></div></div>
@@ -209,7 +231,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 .hb i{display:block;height:100%;background:var(--ink)}
 .hb i.r{background:var(--red)}
 </style>
-<section class="view" id="v-projektleitung" aria-label="Projektleitung">
+<section class="view" id="v-projektleitung" role="tabpanel" aria-labelledby="tab-projektleitung">
  <div class="head"><div><h1>Projektcontrolling</h1><p>Laura Frei · Projektleiterin · Stand: live</p></div><span class="pill dark">Budgetwarnung ab 80 %</span></div>
  <div id="plBanner"></div>
  <div class="grid g3" id="projCards"></div>
@@ -231,7 +253,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 .step.done i{background:var(--ink);color:var(--bg)}
 .neg{color:var(--red-ink)}
 </style>
-<section class="view" id="v-personalbuero" aria-label="Personalbüro">
+<section class="view" id="v-personalbuero" role="tabpanel" aria-labelledby="tab-personalbuero">
  <div class="head"><div><h1>Personalbüro</h1><p>Monat <span id="monthName"></span> · Auszug: 8 von 50 Mitarbeitenden</p></div><span class="pill dark">Absenzgründe nur für HR sichtbar (DSG)</span></div>
  <div class="grid g4" style="margin-bottom:20px">
   <div class="card kpi"><b class="num" id="kAvg">+0 h</b><span>Ø Gleitzeitsaldo</span></div>
@@ -278,7 +300,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 .kfoot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;color:#b4b4ba;font-size:14px}
 @media(max-width:600px){.krow,.heat{grid-template-columns:96px minmax(0,1fr) 56px}.heat{grid-template-columns:96px repeat(3,minmax(0,1fr))}}
 </style>
-<section class="view" id="v-kiosk" aria-label="Kiosk-Dashboard">
+<section class="view" id="v-kiosk" role="tabpanel" aria-labelledby="tab-kiosk">
  <div class="kiosk" id="kiosk">
   <div class="khead">
    <div><div class="ktabs" id="ktabs"></div><h1 id="ktitle" style="margin-top:14px">Personalbüro</h1></div>
@@ -351,6 +373,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
   <small>Prototyp zur Veranschaulichung (M306). Der Name bleibt nur in deinem Browser.</small>
  </form>
 </div>
+<div class="tip" id="tip" hidden><div id="tipText" role="status"></div><div class="tipacts"><button type="button" id="tipSkip">Tour beenden</button><button type="button" class="go" id="tipDone" hidden>Fertig</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -364,6 +387,11 @@ const pad=n=>String(n).padStart(2,'0');
 const dLabel=d=>d.toLocaleDateString('de-CH',{weekday:'short',day:'2-digit',month:'2-digit'});
 const SOLL=8.4, DAYS=21;
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+const NOW=new Date(), CY=NOW.getFullYear(), CM=NOW.getMonth();
+const dd=(day,off=0)=>{const d=new Date(CY,CM+off,day);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'};
+const rng=(a,b,off=0)=>pad(a)+'.–'+dd(b,off);
+const monday=d=>{const m=new Date(d);m.setHours(0,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));return m};
 
 /* ---------- Beispieldaten ---------- */
 const PROJ=[
@@ -387,26 +415,31 @@ const STAFF=[
  {n:'Luca Weber',p:1,ist:170.2,prev:-1.4,fer:20,argH:1}
 ];
 const ABS=[
- {n:'Nina Keller',t:'Ferien',d:'14.–18.12.'},
- {n:'Marco Rossi',t:'Militär',d:'07.–11.12.'},
- {n:'Elif Demir',t:'Krankheit',d:'02.12.'},
- {n:'Jonas Brunner',t:'Arzttermin',d:'03.12., halber Tag'}
+ {n:'Nina Keller',t:'Ferien',from:14,to:18,d:rng(14,18)},
+ {n:'Marco Rossi',t:'Militär',from:7,to:11,d:rng(7,11)},
+ {n:'Elif Demir',t:'Krankheit',from:2,to:2,d:dd(2)},
+ {n:'Jonas Brunner',t:'Arzttermin',from:3,to:3,d:dd(3)+', halber Tag'}
 ];
-const REQ0=[{id:1,n:'Sara Huber',d:'21.–24.12.',days:4},{id:2,n:'Luca Weber',d:'04.–08.01.',days:5}];
+const REQ0=[{id:1,n:'Sara Huber',from:21,to:24,off:0,d:rng(21,24),days:4},{id:2,n:'Luca Weber',from:4,to:8,off:1,d:rng(4,8,1),days:5}];
+const reqD=id=>(REQ0.find(r=>r.id===id)||{}).d||'';
 const LOAD=[['@ME',[95,90,70]],['Marco Rossi',[100,85,80]],['Nina Keller',[80,75,40]],['Jonas Brunner',[105,95,60]],['Elif Demir',[60,60,55]],['Sara Huber',[70,80,80]],['Luca Weber',[50,65,90]]];
 
 /* ---------- Zustand ---------- */
 let S;
 const today=new Date();
+const WEEK=ymd(monday(today));
 function fresh(){
   const mon=new Date(today); mon.setDate(today.getDate()-((today.getDay()+6)%7));
   const e=[]; const plan=[['P-10',8.5,'Inbetriebnahme SPS'],['P-15',8.0,'Kundentermin VoltPark'],['P-10',8.75,'Schaltplan überarbeitet']];
   plan.forEach((p,i)=>{const d=new Date(mon); d.setDate(mon.getDate()+i); if(d<today) e.push({p:p[0],h:p[1],t:p[2],d:ymd(d),from:'07:30'})});
-  return {entries:e,extra:{},myNew:0,req:REQ0.map(r=>({...r,st:'offen'})),argCount:0,closed:false,phone:false};
+  return {week:WEEK,entries:e,extra:{},myNew:0,req:REQ0.map(r=>({...r,st:'offen'})),argCount:0,closed:false,phone:false};
 }
 try{S=JSON.parse(localStorage.getItem('zes-demo-v1'))}catch(e){}
 if(!S||!S.entries) S=fresh();
 const save=()=>{try{localStorage.setItem('zes-demo-v1',JSON.stringify(S))}catch(e){}};
+if(S.week!==WEEK){const keep={name:S.name,phone:S.phone,toured:S.toured};S=Object.assign(fresh(),keep)}
+if(S.stamp&&new Date(S.stamp).toDateString()!==today.toDateString())delete S.stamp;
+save();
 const myName=()=>(S.name||'Gast'); const nm=n=>n==='@ME'?myName():n;
 const booked=id=>{const p=PROJ.find(x=>x.id===id);return p.base+(S.extra[id]||0)};
 
@@ -415,24 +448,43 @@ const VIEWS=['mitarbeitende','projektleitung','personalbuero','kiosk'];
 function show(v){
   if(!VIEWS.includes(v)) v='mitarbeitende';
   $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
-  $$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
+  $$('.tab').forEach(t=>{t.setAttribute('aria-selected',t.dataset.v===v);t.tabIndex=t.dataset.v===v?0:-1});
   ({mitarbeitende:renderEmp,projektleitung:renderPL,personalbuero:renderHR,kiosk:renderKiosk})[v]();
+  tourEvent('view-'+v);
 }
 $$('.tab').forEach(t=>t.addEventListener('click',()=>{location.hash=t.dataset.v}));
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$('.tabs').addEventListener('keydown',e=>{const t=$$('.tab'),i=t.indexOf(document.activeElement);if(i<0)return;
+  let j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:t.length-1}[e.key];if(j===undefined)return;
+  e.preventDefault();j=(j+t.length)%t.length;t[j].focus();location.hash=t[j].dataset.v});
 
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
-const open=id=>$(id).classList.add('on'), close=id=>$(id).classList.remove('on');
-$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')}));
-addEventListener('keydown',e=>{if(e.key==='Escape')$$('.modal.on').forEach(m=>m.classList.remove('on'))});
+const FOC='button:not([disabled]),input,select,textarea,a[href],[tabindex]:not([tabindex="-1"])';
+const lastFocus={};
+const open=id=>{const m=$(id),d=m.querySelector('.dlg');if(!m.classList.contains('on'))lastFocus[id]=document.activeElement;
+  m.classList.add('on');d.setAttribute('tabindex','-1');setTimeout(()=>d.focus(),30)};
+const close=id=>{const m=$(id);if(!m.classList.contains('on'))return;m.classList.remove('on');
+  const f=lastFocus[id];if(f&&document.contains(f)&&f.offsetParent!==null)f.focus()};
+$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)close('#'+m.id)}));
+addEventListener('keydown',e=>{
+  if(e.key==='Escape')$$('.modal.on').forEach(m=>close('#'+m.id));
+  if(e.key!=='Tab')return;
+  const d=$('.welcome.on')||$$('.modal.on').pop();if(!d)return;
+  const f=[...d.querySelectorAll(FOC)].filter(x=>x.offsetParent!==null);if(!f.length)return;
+  const a=f[0],z=f[f.length-1],c=document.activeElement;
+  if(!d.contains(c)||c===d.querySelector('.dlg')){if(e.shiftKey){e.preventDefault();z.focus()}else if(!d.contains(c)){e.preventDefault();a.focus()}}
+  else if(e.shiftKey&&c===a){e.preventDefault();z.focus()}
+  else if(!e.shiftKey&&c===z){e.preventDefault();a.focus()}
+});
 
 /* ---------- Uhr ---------- */
-let stampAt=null;
+let stampAt=S.stamp?new Date(S.stamp):null;
 function tick(){
   const n=new Date(), hm=pad(n.getHours())+':'+pad(n.getMinutes());
   $('#clk').textContent=hm; $('#kclk').textContent=hm;
   $('#clkDate').textContent=n.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('#kstamp').textContent='Stand '+hm+':'+pad(n.getSeconds());
+  if(n.getSeconds()===0&&$('#v-kiosk').classList.contains('on'))renderKiosk();
   if(stampAt){const s=Math.floor((n-stampAt)/1000);$('#stampInfo').textContent='Eingestempelt seit '+pad(stampAt.getHours())+':'+pad(stampAt.getMinutes())+' · '+pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)}
 }
 setInterval(tick,1000);
@@ -456,7 +508,7 @@ function live(){
   $('#reasonBox').hidden=!(c.net>10.5);
 }
 ['#fStart','#fEnd','#fPause'].forEach(s=>$(s).addEventListener('input',live));
-$('#q8').addEventListener('click',()=>{$('#fStart').value='08:00';$('#fEnd').value='16:00';$('#fPause').value=0;$('#fText').value='Prototyp getestet';live()});
+$('#q8').addEventListener('click',()=>{$('#fStart').value='08:00';$('#fEnd').value='16:00';$('#fPause').value=0;$('#fText').value='Prototyp getestet';live();tourEvent('q8')});
 $('#q4').addEventListener('click',()=>{$('#fStart').value='08:00';$('#fEnd').value='12:00';$('#fPause').value=0;$('#fText').value='Dokumentation';live()});
 $('#f').addEventListener('submit',e=>{
   e.preventDefault(); const c=calc();
@@ -466,34 +518,37 @@ $('#f').addEventListener('submit',e=>{
     $('#mArgText').innerHTML=`Bei <b>${f2(c.net)} h</b> Arbeitszeit schreibt das Arbeitsgesetz mindestens <b>${c.req} Minuten</b> Pause vor. Eingetragen: ${c.pause} Min.`;
     $('#mArgRule').innerHTML=[[5.5,15],[7,30],[9,60]].map(([h,m])=>`<div class="${m===c.req?'hit':''}"><span>mehr als ${h.toLocaleString('de-CH')} h Arbeit</span><span>${m} Min. Pause</span></div>`).join('');
     $('#mArgFix').textContent=`${c.req} Min. Pause eintragen`;
-    open('#mArg'); return;
+    open('#mArg'); tourEvent('argOpen'); return;
   }
   if(c.net>10.5&&!$('#fReason').value.trim()){toast('Über 10.5 h: Bitte eine Begründung angeben.');$('#fReason').focus();return}
   const p=$('#fProj').value, h=Math.round(c.net*100)/100;
   S.entries.push({p,h,t:$('#fText').value.trim()||'Ohne Beschreibung',d:ymd(new Date()),from:$('#fStart').value,isNew:true});
   S.extra[p]=(S.extra[p]||0)+h; S.myNew=(S.myNew||0)+h; save(); renderEmp();
   toast(`Gebucht: ${f2(h)} h auf ${p}`);
+  tourEvent('booked');
 });
 $('#mArgFix').addEventListener('click',()=>{
+  tourEvent('fix');
   // Pause so erhöhen, bis die Regel für die neue Nettozeit erfüllt ist
   let p=calc().req; $('#fPause').value=p; let c=calc(); while(!c.ok&&p<120){p+=15;$('#fPause').value=p;c=calc()}
   live(); close('#mArg'); toast('Pause eingetragen – jetzt kann gebucht werden.');
 });
 $('#mArgClose').addEventListener('click',()=>close('#mArg'));
 $('#stampBtn').addEventListener('click',()=>{
-  if(!stampAt){stampAt=new Date();$('#stampBtn').textContent='Gehen';tick();toast('Eingestempelt')}
+  if(!stampAt){stampAt=new Date();S.stamp=stampAt.toISOString();save();$('#stampBtn').textContent='Gehen';tick();toast('Eingestempelt')}
   else{const s=stampAt,n=new Date();$('#fStart').value=pad(s.getHours())+':'+pad(s.getMinutes());$('#fEnd').value=pad(n.getHours())+':'+pad(n.getMinutes());
-    stampAt=null;$('#stampBtn').textContent='Kommen';$('#stampInfo').textContent='Ausgestempelt – Zeit ins Formular übernommen';live();toast('Zeit übernommen, Projekt wählen und buchen')}
+    stampAt=null;delete S.stamp;save();$('#stampBtn').textContent='Kommen';$('#stampInfo').textContent='Ausgestempelt – Zeit ins Formular übernommen';live();toast('Zeit übernommen, Projekt wählen und buchen')}
 });
 $('#phoneBtn').addEventListener('click',()=>{S.phone=!S.phone;save();renderEmp()});
 function renderEmp(){
   $('#hello').textContent='Hallo '+myName().split(' ')[0];
   $('#empwrap').classList.toggle('phone',!!S.phone);
   $('#phoneBtn').textContent=S.phone?'Desktop-Ansicht':'Mobile Ansicht';
-  const list=[...S.entries].reverse();
+  $('#stampBtn').textContent=stampAt?'Gehen':'Kommen';
+  const wk=S.entries.filter(e=>e.d>=WEEK), list=[...wk].reverse();
   $('#entries').innerHTML=list.length?list.map(e=>`<div class="entry${e.isNew?' new':''}"><span class="tag">${esc(e.p)}</span><div>${esc(e.t)}<small>${dLabel(new Date(e.d+'T12:00'))} · ab ${esc(e.from)}</small></div><b class="num">${f2(e.h)} h</b></div>`).join(''):'<p style="color:var(--soft);margin:0">Noch keine Einträge diese Woche.</p>';
   S.entries.forEach(e=>delete e.isNew);
-  const sum=S.entries.reduce((a,e)=>a+e.h,0);
+  const sum=wk.reduce((a,e)=>a+e.h,0);
   $('#wkSum').textContent=f1(sum)+' h';
   $('#mySaldo').textContent=sgn(staffRows()[0].saldo);
   live();
@@ -531,7 +586,7 @@ function renderHR(){
   $('#hrTbl').innerHTML='<thead><tr><th>Name</th><th class="r">Pensum</th><th class="r">Soll</th><th class="r">Ist</th><th class="r">Monat</th><th class="r">Saldo</th><th class="r">Ferien</th><th>ArG</th></tr></thead><tbody>'+
    r.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td class="r num">${x.p*100} %</td><td class="r num">${f1(x.soll)} h</td><td class="r num">${f1(x.ist)} h</td><td class="r num ${x.m<0?'neg':''}">${sgn(x.m)}</td><td class="r num ${x.saldo<0?'neg':''}"><b>${sgn(x.saldo)}</b></td><td class="r num">${x.fer} Tage</td><td>${x.argH?'<span class="pill warn">Pause</span>':'<span class="pill ok">ok</span>'}</td></tr>`).join('')+'</tbody>';
   $('#absList').innerHTML=ABS.map(a=>`<div class="ab"><div><b>${esc(a.n)}</b><small>${esc(a.d)}</small></div><span class="pill dark">${esc(a.t)}</span></div>`).join('')+
-   S.req.map(q=>`<div class="ab" style="border:2px dashed var(--line)"><div><b>Ferienantrag: ${esc(q.n)}</b><small>${esc(q.d)} · ${q.days} Tage</small></div>${q.st==='offen'?`<div style="display:flex;gap:6px"><button class="btn sm red" data-ok="${q.id}">Bewilligen</button><button class="btn sm" data-no="${q.id}">Ablehnen</button></div>`:`<span class="pill ${q.st==='bewilligt'?'ok':'warn'}">${q.st}</span>`}</div>`).join('');
+   S.req.map(q=>`<div class="ab" style="border:2px dashed var(--line)"><div><b>Ferienantrag: ${esc(q.n)}</b><small>${esc(reqD(q.id)||q.d)} · ${q.days} Tage</small></div>${q.st==='offen'?`<div style="display:flex;gap:6px"><button class="btn sm red" data-ok="${q.id}">Bewilligen</button><button class="btn sm" data-no="${q.id}">Ablehnen</button></div>`:`<span class="pill ${q.st==='bewilligt'?'ok':'warn'}">${q.st}</span>`}</div>`).join('');
   $$('[data-ok],[data-no]').forEach(b=>b.addEventListener('click',()=>{const q=S.req.find(x=>x.id==(b.dataset.ok||b.dataset.no));q.st=b.dataset.ok?'bewilligt':'abgelehnt';save();renderHR();toast('Ferienantrag '+q.st+' – '+q.n+' wird benachrichtigt')}));
   const ST=['Zeiterfassung vollständig (50 / 50)','ArG-Prüfung abgeschlossen','Gleitzeitsalden berechnet','Ferien- und Absenzstände aktualisiert','Arbeitszeitnachweise erstellt'];
   $('#steps').innerHTML=ST.map(s=>`<div class="step${S.closed?' done':''}"><i>✓</i>${s}</div>`).join('');
@@ -557,6 +612,14 @@ let board='hr', rot=null;
 $('#ktabs').innerHTML=BOARDS.map(b=>`<button class="ktab" data-b="${b[0]}">${b[1]}</button>`).join('');
 $$('#ktabs .ktab').forEach(b=>b.addEventListener('click',()=>{board=b.dataset.b;renderKiosk()}));
 const heatCol=v=>v>100?'background:#d62839;color:#fff':v>=85?'background:#f4f3f1;color:#16161a':v>=60?'background:#8a8a90;color:#fff':'background:#2c2c30;color:#f4f3f1';
+function presence(){
+  // Anwesenheit nach Tageszeit, Absenzen von heute und bewilligten Ferien
+  const n=new Date(),day=n.getDate(),h=n.getHours()+n.getMinutes()/60,we=n.getDay()===0||n.getDay()===6;
+  const named=ABS.filter(a=>day>=a.from&&day<=a.to).length+
+    S.req.filter(q=>{const r=REQ0.find(x=>x.id===q.id);return q.st==='bewilligt'&&r&&!r.off&&day>=r.from&&day<=r.to}).length;
+  const absent=4+named, share=we?.04:h<6?0:h<7?.1:h<8?.45:h<17?.92:h<18?.6:h<19?.25:.05;
+  return {absent,present:Math.round((50-absent-1)*share)+(stampAt?1:0)};
+}
 function renderKiosk(){
   $$('#ktabs .ktab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===board));
   $('#ktitle').textContent=BOARDS.find(b=>b[0]===board)[1];
@@ -564,11 +627,13 @@ function renderKiosk(){
   const todayH=214+S.entries.filter(e=>e.d===ymd(new Date())).reduce((a,e)=>a+e.h,0);
   let h='';
   if(board==='hr'){
-    h=`<div class="ktiles"><div class="kt"><b class="num">31</b><span>von 50 anwesend</span></div><div class="kt"><b class="num">7</b><span>abwesend (Ferien, Militär, Krank)</span></div><div class="kt"><b class="num">${S.req.filter(x=>x.st==='offen').length}</b><span>offene Ferienanträge</span></div><div class="kt ${argN?'hot':''}"><b class="num">${argN}</b><span>ArG-Hinweise diesen Monat</span></div></div>
+    const pr=presence();
+    h=`<div class="ktiles"><div class="kt"><b class="num">${pr.present}</b><span>von 50 anwesend</span></div><div class="kt"><b class="num">${pr.absent}</b><span>abwesend (Ferien, Militär, Krank)</span></div><div class="kt"><b class="num">${S.req.filter(x=>x.st==='offen').length}</b><span>offene Ferienanträge</span></div><div class="kt ${argN?'hot':''}"><b class="num">${argN}</b><span>ArG-Hinweise diesen Monat</span></div></div>
     <div class="kpanel"><h2>Gleitzeitsaldo pro Person</h2>${r.map(x=>`<div class="krow"><span>${esc(x.n)}</span><div><i class="${x.saldo<0?'r':''}" style="width:${Math.min(Math.abs(x.saldo)/20*100,100)}%"></i></div><b class="num" style="text-align:right">${sgn(x.saldo)}</b></div>`).join('')}</div>`;
   } else if(board==='el'){
+    const elAvg=Math.round(LOAD.reduce((a,x)=>a+x[1][0],0)/LOAD.length), over=LOAD.filter(x=>Math.max(...x[1])>100).length;
     const m=[0,1,2].map(i=>new Date(today.getFullYear(),today.getMonth()+i,1).toLocaleDateString('de-CH',{month:'short'}));
-    h=`<div class="ktiles"><div class="kt"><b class="num">${f1(todayH)} h</b><span>heute gebucht</span></div><div class="kt"><b class="num">84 %</b><span>Ø Auslastung Entwicklung</span></div><div class="kt hot"><b class="num">2</b><span>Personen über 100 %</span></div><div class="kt"><b class="num">3</b><span>aktive Kundenprojekte</span></div></div>
+    h=`<div class="ktiles"><div class="kt"><b class="num">${f1(todayH)} h</b><span>heute gebucht</span></div><div class="kt"><b class="num">${elAvg} %</b><span>Ø Auslastung Entwicklung</span></div><div class="kt ${over?'hot':''}"><b class="num">${over}</b><span>${over===1?'Person':'Personen'} über 100 %</span></div><div class="kt"><b class="num">${ps.length}</b><span>aktive Kundenprojekte</span></div></div>
     <div class="kpanel"><h2>Auslastung der nächsten 3 Monate (Ressourcenplanung)</h2><div class="heat"><span></span>${m.map(x=>`<span style="text-align:center;color:#b4b4ba">${x}</span>`).join('')}${LOAD.map(([n,v])=>`<span>${esc(nm(n))}</span>${v.map(x=>`<div class="c num" style="${heatCol(x)}">${x} %</div>`).join('')}`).join('')}</div></div>`;
   } else {
     h=`<div class="ktiles">${ps.map(p=>{const pc=booked(p.id)/p.budget*100;return `<div class="kt ${pc>=80?'hot':''}"><b class="num">${Math.round(pc)} %</b><span>${p.id} ${esc(p.name)}</span></div>`}).join('')}<div class="kt"><b class="num">${f1(todayH)} h</b><span>heute auf Projekte</span></div></div>
@@ -656,11 +721,54 @@ $('#qrUrl').addEventListener('input',drawQr); $('#qrView').addEventListener('cha
 $('#qrClose').addEventListener('click',()=>close('#mQr'));
 
 
+/* ---------- Geführte Tour ---------- */
+const TOUR=[
+ {el:'#q8',t:'Klick auf «Demo: 8 h ohne Pause». Damit wird ein Arbeitstag von 8 Stunden ohne Pause eingetragen.',on:'q8'},
+ {el:'#f [type=submit]',t:'Jetzt auf «Buchen» klicken und schauen, was passiert.',on:'argOpen'},
+ {el:'#mArgFix',t:'Abgewiesen: Ohne Pause ist dieser Tag nach Arbeitsgesetz nicht erlaubt. Klick auf den roten Knopf, um die nötige Pause einzutragen.',on:'fix',back:1},
+ {el:'#f [type=submit]',t:'Die Pause ist eingetragen. Jetzt nochmals «Buchen».',on:'booked'},
+ {el:'#tab-projektleitung',t:'Gebucht! Unter «Projektleitung» siehst du, wie deine Stunden ins Projektbudget fliessen.',on:'view-projektleitung',done:true}
+];
+let tourI=-1,tourEl=null,tourRaf=0;
+function tourStart(){S.toured=true;save();if(location.hash!=='#mitarbeitende')location.hash='mitarbeitende';show('mitarbeitende');tourGo(0)}
+function tourGo(i){
+  if(tourEl)tourEl.classList.remove('tour-hl');
+  tourI=i;const s=TOUR[i];
+  $('#tipText').innerHTML=`<b class="tipstep">Tour · Schritt ${i+1} von ${TOUR.length}</b>${esc(s.t)}`;
+  $('#tipSkip').hidden=!!s.done;$('#tipDone').hidden=!s.done;
+  tourEl=$(s.el);tourEl.classList.add('tour-hl');$('#tip').hidden=false;
+  if(!tourEl.closest('.modal'))tourEl.scrollIntoView({block:'center',behavior:'smooth'});
+  cancelAnimationFrame(tourRaf);tourPos();
+}
+function tourEnd(){if(tourEl)tourEl.classList.remove('tour-hl');tourEl=null;tourI=-1;$('#tip').hidden=true;cancelAnimationFrame(tourRaf)}
+function tourEvent(ev){
+  if(tourI<0)return;const s=TOUR[tourI];
+  if(ev==='booked'&&tourI<3){tourGo(4);return}
+  if(s.on!==ev)return;
+  if(s.done){tourEnd();toast('Tour fertig – viel Spass beim Ausprobieren!');return}
+  const next=tourI+1;if(ev==='argOpen')setTimeout(()=>{if(tourI===next-1)tourGo(next)},350);else tourGo(next);
+}
+function tourPos(){
+  if(tourI<0)return;
+  const tip=$('#tip'),s=TOUR[tourI],r=tourEl.getBoundingClientRect();
+  if(!r.width){if(s.back!==undefined){tourGo(s.back);return}tip.hidden=true}
+  else{
+    tip.hidden=false;const W=innerWidth,H=innerHeight,tw=tip.offsetWidth,th=tip.offsetHeight,g=14;
+    let top=r.bottom+g;if(top+th>H-8)top=r.top-g-th;if(top<8)top=Math.max(8,H-th-8);
+    const left=Math.min(Math.max(8,r.left+r.width/2-tw/2),W-tw-8);
+    tip.style.transform=`translate(${Math.round(left)}px,${Math.round(top)}px)`;
+  }
+  tourRaf=requestAnimationFrame(tourPos);
+}
+$('#tourBtn').addEventListener('click',tourStart);
+$('#tipSkip').addEventListener('click',tourEnd);
+$('#tipDone').addEventListener('click',tourEnd);
+
 /* ---------- Name ---------- */
 function askName(){ $('#wName').value=S.name||''; $('#welcome').classList.add('on'); setTimeout(()=>$('#wName').focus(),50); }
 $('#wForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#wName').value.trim().replace(/\s+/g,' ');
   if(!v){$('#wName').focus();toast('Bitte einen Namen eingeben');return}
-  S.name=v.slice(0,30);save();$('#welcome').classList.remove('on');location.hash='mitarbeitende';show('mitarbeitende');toast('Hallo '+S.name.split(' ')[0]+'!')});
+  S.name=v.slice(0,30);save();$('#welcome').classList.remove('on');location.hash='mitarbeitende';show('mitarbeitende');toast('Hallo '+S.name.split(' ')[0]+'!');if(!S.toured)setTimeout(tourStart,500)});
 $('#nameBtn').addEventListener('click',askName);
 
 /* ---------- Reset ---------- */
@@ -668,7 +776,7 @@ $('#resetBtn').addEventListener('click',()=>{
   $('#mInfoT').textContent='Demo zurücksetzen?';
   $('#mInfoBody').innerHTML='<p>Alle Buchungen, Ferienentscheide und der Monatsabschluss werden auf den Ausgangszustand gesetzt. Praktisch vor jeder neuen Besuchergruppe.</p>';
   $('#mInfoActs').innerHTML='<button class="btn red" id="rs">Zurücksetzen</button><button class="btn" id="rc">Abbrechen</button>';
-  $('#rs').onclick=()=>{S=fresh();save();close('#mInfo');show(location.hash.slice(1));askName()};
+  $('#rs').onclick=()=>{tourEnd();S=fresh();stampAt=null;$('#stampInfo').textContent='Nicht eingestempelt';save();close('#mInfo');show(location.hash.slice(1));askName()};
   $('#rc').onclick=()=>close('#mInfo'); open('#mInfo');
 });
 
